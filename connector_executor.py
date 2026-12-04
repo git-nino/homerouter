@@ -313,6 +313,8 @@ class ConnectorExecutor:
         # Heuristics: Huawei/FiberHome login pages; avoid matching normal data pages.
         markers = (
             "login.asp",
+            "login_inter.asp",
+            "weblogin",
             "name='txt_username'",
             'name="txt_username"',
             "txt_password",
@@ -427,7 +429,9 @@ class ConnectorExecutor:
             for key, value in (values or {}).items()
         }
 
-    def execute_endpoint(self, endpoint_id: str) -> EndpointResult:
+    def execute_endpoint(
+        self, endpoint_id: str, *, allow_redirect: bool = False
+    ) -> EndpointResult:
         endpoint = self.endpoints.get(endpoint_id)
         if endpoint is None:
             raise EndpointError("unknown endpoint in connector profile")
@@ -472,7 +476,7 @@ class ConnectorExecutor:
                 f"network request failed ({type(exc).__name__})"
             ) from exc
         try:
-            if is_redirect(response.status_code):
+            if is_redirect(response.status_code) and not allow_redirect:
                 raise EndpointError(f"unsafe HTTP {response.status_code} redirect")
             if response.status_code >= 400:
                 raise EndpointError(f"HTTP {response.status_code}")
@@ -678,6 +682,32 @@ class ConnectorExecutor:
             if all(not isinstance(item, tuple) for item in matches):
                 return matches[0]
             return matches
+        if method == "regex_objects":
+            try:
+                pattern = re.compile(expression, re.MULTILINE | re.DOTALL)
+            except re.error as exc:
+                raise ExtractionError("invalid regular expression") from exc
+            fields = rule.get("item_fields") or {}
+            items: List[Dict[str, Any]] = []
+            seen_items: Set[str] = set()
+            for index, match in enumerate(pattern.finditer(result.text or "")):
+                groups = match.groupdict()
+                if not groups:
+                    continue
+                item = self._item_from_fields(fields, groups, rule, index=index)
+                if not item or not self._conditions_met(rule, item):
+                    continue
+                if rule.get("dedupe_items"):
+                    item_key = json.dumps(
+                        item, sort_keys=True, ensure_ascii=False,
+                        separators=(",", ":"),
+                    )
+                    if item_key in seen_items:
+                        continue
+                    seen_items.add(item_key)
+                items.append(item)
+            return items or _MISSING
+
         if method in ("xpath", "css"):
             raise ExtractionError(
                 f"extraction method {method!r} is not available in this runtime"
@@ -848,6 +878,16 @@ class ConnectorExecutor:
             return str(value).strip()
         if name == "decode_point_encoded_ip":
             return str(value).replace("_point_", ".")
+        if name == "decode_axs_ip":
+            return str(value).replace("axs@o", ".").strip()
+        if name == "duration_text":
+            units = {"d": 86400, "h": 3600, "m": 60, "s": 1}
+            total = 0
+            found = False
+            for amount, unit in re.findall(r"(\d+)\s*([dhms])", str(value)):
+                total += int(amount) * units[unit]
+                found = True
+            return total if found else None
         if name == "decode_hex_escapes":
             text = str(value)
             def _repl(m):

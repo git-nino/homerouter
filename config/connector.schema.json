@@ -328,6 +328,7 @@
             "session",
             "token",
             "fiberhome_aes",
+            "fiberhome_asp_form",
             "huawei_nonce_form"
           ]
         },
@@ -361,7 +362,19 @@
               "type": "array",
               "minItems": 1
             },
-            "not_equal": {}
+            "not_equal": {},
+            "location_contains": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "status_codes": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "integer",
+                "minimum": 300,
+                "maximum": 399
+              }
+            }
           }
         },
         "session": {
@@ -579,7 +592,8 @@
             "regex",
             "header",
             "literal",
-            "js_constructor_objects"
+            "js_constructor_objects",
+            "regex_objects"
           ]
         },
         "expression": {

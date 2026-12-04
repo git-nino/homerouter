@@ -40,7 +40,7 @@ CONNECTOR_ID_RE = re.compile(r"^[a-z0-9]+(?:\.[a-z0-9_-]+)+$")
 EXTRACTION_METHODS = {
     "json_path", "json_path_multi", "regex", "header",
     "literal", "list_length", "list_objects", "keyed_objects",
-    "js_constructor_objects",
+    "js_constructor_objects", "regex_objects",
 }
 SCHEMES = {"http", "https"}
 BODY_FORMATS = {"form", "json"}
@@ -51,7 +51,9 @@ CREDENTIAL_FIELDS = {
 SUPPORTED_TRANSFORMS = {
     "strip",
     "decode_point_encoded_ip",
+    "decode_axs_ip",
     "decode_hex_escapes",
+    "duration_text",
     "enabled_flag",
     "integer",
     "number",
@@ -1003,7 +1005,7 @@ class ConnectorManager:
                         "error", "missing_capability", f"{path}.collection",
                         f"collection '{collection}' needs capability '{required_domain}'",
                     ))
-            if method in ("list_objects", "keyed_objects") and not _as_dict(rule.get("item_fields")):
+            if method in ("list_objects", "keyed_objects", "regex_objects") and not _as_dict(rule.get("item_fields")):
                 issues.append(ValidationIssue(
                     "error", "missing_item_fields", f"{path}.item_fields",
                     f"{method} requires an item_fields map",

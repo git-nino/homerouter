@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING, Any, Dict, Optional
 
 from requests.auth import HTTPBasicAuth, HTTPDigestAuth
 
-from gateway import fhencrypt
+from gateway import fhencrypt, fhencrypt_asp
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from connector_executor import ConnectorExecutor
@@ -170,6 +170,51 @@ class FiberHomeAesAuthHandler(BaseAuthHandler):
         self._apply_session()
 
 
+class FiberHomeAspFormAuthHandler(BaseAuthHandler):
+    """FiberHome ASP login: AES-encrypt both fields, POST, expect redirect."""
+
+    handler_type = "fiberhome_asp_form"
+
+    @staticmethod
+    def _header(headers: Dict[str, Any], name: str) -> str:
+        for key, value in headers.items():
+            if str(key).lower() == name.lower():
+                return str(value)
+        return ""
+
+    def authenticate(self) -> None:
+        login_id = self.executor.flow_endpoint("login")
+        if not login_id:
+            raise AuthenticationError(
+                "FiberHome ASP authentication profile is missing a login endpoint."
+            )
+
+        # The observed page encrypts both fields in the browser before submit.
+        self.executor.derived["encrypted_username"] = fhencrypt_asp(
+            self.executor.username
+        )
+        self.executor.derived["encrypted_password"] = fhencrypt_asp(
+            self.executor.password
+        )
+
+        result = self.executor.execute_endpoint(login_id, allow_redirect=True)
+        success = self.flow.get("success") or {}
+        allowed_codes = success.get("status_codes") or [301, 302, 303, 307, 308]
+        try:
+            allowed = {int(code) for code in allowed_codes}
+        except (TypeError, ValueError) as exc:
+            raise AuthenticationError("Invalid login status configuration.") from exc
+        if result.status_code not in allowed:
+            raise AuthenticationError("Gateway rejected the supplied credentials.")
+
+        expected_location = success.get("location_contains")
+        location = self._header(result.headers, "Location")
+        if expected_location and str(expected_location) not in location:
+            raise AuthenticationError("Gateway rejected the supplied credentials.")
+
+        self._apply_session()
+
+
 class HuaweiNonceFormAuthHandler(BaseAuthHandler):
     """Huawei ASP login: fetch token, POST base64 password, expect index redirect."""
 
@@ -212,6 +257,7 @@ HANDLERS = {
         SessionAuthHandler,
         TokenAuthHandler,
         FiberHomeAesAuthHandler,
+        FiberHomeAspFormAuthHandler,
         HuaweiNonceFormAuthHandler,
     )
 }

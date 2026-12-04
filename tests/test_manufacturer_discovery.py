@@ -470,8 +470,9 @@ class ManufacturerDiscoveryTests(unittest.TestCase):
         self.assertEqual(profile["manufacturer_id"], "fiberhome")
         self.assertEqual(profile["model"], "HG6145F1")
         self.assertNotIn("firmware", profile)
-        self.assertEqual(fiberhome["profiles"], ["fiberhome.hg6145f1"])
-        self.assertEqual(fiberhome["profiles"], ["fiberhome.hg6145f1"])
+        self.assertEqual(
+            fiberhome["profiles"], ["fiberhome.hg6145f1", "fiberhome.hg6243c"]
+        )
         huawei = next(item for item in equipment["manufacturers"] if item["id"] == "huawei")
         self.assertEqual(huawei["profiles"], ["huawei.hg8145x6"])
         for item in equipment["manufacturers"]:

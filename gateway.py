@@ -197,6 +197,22 @@ def fhencrypt(password, seed):
     return binascii.hexlify(encryptor.update(data) + encryptor.finalize()).decode().upper()
 
 
+def fhencrypt_asp(value):
+    """Replicate the FiberHome ASP login fhencrypt helper.
+
+    The ASP/HGU login form encrypts both the username and the password with
+    AES-128-CBC/PKCS7 using the fixed key and IV ``0x70..0x7f``. The observed
+    page's own ``/js/aes.js`` returns lowercase hexadecimal.
+    """
+
+    key = bytes(range(0x70, 0x80))
+    data = str(value).encode("utf-8")
+    padding = 16 - (len(data) % 16)
+    data += bytes([padding]) * padding
+    encryptor = Cipher(algorithms.AES(key), modes.CBC(key)).encryptor()
+    return binascii.hexlify(encryptor.update(data) + encryptor.finalize()).decode().lower()
+
+
 def as_ip(value):
     """Some firmware encodes dots as '_point_' in JSON values."""
     return str(value).replace("_point_", ".") if value else ""

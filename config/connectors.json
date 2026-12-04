@@ -1225,6 +1225,715 @@
       ]
     },
     {
+      "id": "fiberhome.hg6243c",
+      "display_name": "FiberHome HG6243C (observed)",
+      "status": "observed",
+      "enabled": true,
+      "manufacturer_id": "fiberhome",
+      "model": "HG6243C",
+      "evidence": {
+        "source": "Observed on a local FiberHome HG6243C web management interface; sensitive values redacted from fixtures.",
+        "verified": true,
+        "notes": [
+          "The ASP login form AES-encrypts both the username and password before POSTing to /goform/webLogin.",
+          "Metrics are extracted from authenticated ASP/HTML pages using read-only GET requests.",
+          "Status remains 'observed'; physical-device compatibility requires normalized comparison on the device."
+        ]
+      },
+      "scheme": "http",
+      "identification": {
+        "confidence": "partial",
+        "rules": [
+          {
+            "id": "preauth-asp-login",
+            "phase": "pre_auth",
+            "source": "login_page",
+            "field": "__text__",
+            "operator": "contains",
+            "value": "webLogin",
+            "confidence": "partial",
+            "weight": 60,
+            "evidence": "The unauthenticated login page posts credentials to the FiberHome ASP /goform/webLogin endpoint."
+          }
+        ]
+      },
+      "auth": {
+        "credential_suggestion_key": "fiberhome_observed_defaults",
+        "flows": [
+          {
+            "id": "fiberhome-asp-login",
+            "type": "fiberhome_asp_form",
+            "order": 1,
+            "endpoints": {
+              "login": "login"
+            },
+            "fields": {
+              "username": {
+                "source": "derived",
+                "field": "encrypted_username"
+              },
+              "password": {
+                "source": "derived",
+                "field": "encrypted_password"
+              }
+            },
+            "success": {
+              "field": "__text__",
+              "status_codes": [
+                302
+              ],
+              "location_contains": "account_self_admin_pldt.asp"
+            },
+            "session": {
+              "cookie": true,
+              "store": false
+            }
+          }
+        ]
+      },
+      "endpoints": [
+        {
+          "id": "login_page",
+          "method": "GET",
+          "path": "/login_inter.asp",
+          "format": "html",
+          "timeout_seconds": 8,
+          "auth": false,
+          "description": "Pre-auth FiberHome ASP login page used for identification."
+        },
+        {
+          "id": "login",
+          "method": "POST",
+          "path": "/goform/webLogin",
+          "format": "html",
+          "body_format": "form",
+          "timeout_seconds": 10,
+          "auth": false,
+          "body": {
+            "username": {
+              "source": "derived",
+              "field": "encrypted_username"
+            },
+            "password": {
+              "source": "derived",
+              "field": "encrypted_password"
+            }
+          },
+          "description": "FiberHome ASP login form; success redirects to the account page."
+        },
+        {
+          "id": "device_info",
+          "method": "GET",
+          "path": "/state/deviceInfor.asp",
+          "format": "html",
+          "timeout_seconds": 10,
+          "auth": true,
+          "description": "Device identity, system usage, uptime, and PON state."
+        },
+        {
+          "id": "wan_state",
+          "method": "GET",
+          "path": "/state/wan_state.asp",
+          "format": "html",
+          "timeout_seconds": 10,
+          "auth": true,
+          "description": "WAN connection state."
+        },
+        {
+          "id": "optical",
+          "method": "GET",
+          "path": "/state/opt_power.asp",
+          "format": "html",
+          "timeout_seconds": 10,
+          "auth": true,
+          "description": "Optical power and transceiver telemetry."
+        },
+        {
+          "id": "voip",
+          "method": "GET",
+          "path": "/state/voip_auth_status.asp",
+          "format": "html",
+          "timeout_seconds": 10,
+          "auth": true,
+          "description": "VoIP registration and phone number."
+        },
+        {
+          "id": "wifi_state",
+          "method": "GET",
+          "path": "/state/wireless_state.asp",
+          "format": "html",
+          "timeout_seconds": 10,
+          "auth": true,
+          "description": "Wireless state and SSID names."
+        },
+        {
+          "id": "dhcp_clients",
+          "method": "GET",
+          "path": "/internet/dhcp_userlist.asp",
+          "format": "html",
+          "timeout_seconds": 10,
+          "auth": true,
+          "description": "DHCP client list."
+        }
+      ],
+      "extraction": [
+        {
+          "id": "identity-manufacturer-literal",
+          "metric": "device.manufacturer",
+          "endpoint": "device_info",
+          "method": "literal",
+          "expression": "FiberHome",
+          "priority": 10,
+          "transforms": [
+            "strip"
+          ],
+          "value_type": "string",
+          "availability_on_missing": "unavailable"
+        },
+        {
+          "id": "identity-model",
+          "metric": "device.model",
+          "endpoint": "device_info",
+          "method": "regex",
+          "expression": "id=[\"']device_model[\"'][^>]*>[^<]*</td>\\s*<td[^>]*class=[\"']tabal_right[\"'][^>]*>([^<]+)</td>",
+          "transforms": [
+            "strip"
+          ],
+          "value_type": "string",
+          "availability_on_missing": "unavailable"
+        },
+        {
+          "id": "identity-firmware",
+          "metric": "device.firmware",
+          "endpoint": "device_info",
+          "method": "regex",
+          "expression": "id=[\"']softver[\"'][^>]*>[^<]*</td>\\s*<td[^>]*class=[\"']tabal_right[\"'][^>]*>([^<]+)</td>",
+          "transforms": [
+            "strip"
+          ],
+          "value_type": "string",
+          "availability_on_missing": "unavailable"
+        },
+        {
+          "id": "identity-hardware",
+          "metric": "device.hardware",
+          "endpoint": "device_info",
+          "method": "regex",
+          "expression": "id=[\"']hardver[\"'][^>]*>[^<]*</td>\\s*<td[^>]*class=[\"']tabal_right[\"'][^>]*>([^<]+)</td>",
+          "transforms": [
+            "strip"
+          ],
+          "value_type": "string",
+          "availability_on_missing": "unavailable"
+        },
+        {
+          "id": "identity-serial",
+          "metric": "device.serial",
+          "endpoint": "device_info",
+          "method": "regex",
+          "expression": "id=[\"']serial_number[\"'][^>]*>[^<]*</td>\\s*<td[^>]*class=[\"']tabal_right[\"'][^>]*>([^<]+)</td>",
+          "transforms": [
+            "strip"
+          ],
+          "value_type": "string",
+          "availability_on_missing": "unavailable"
+        },
+        {
+          "id": "optical-tx",
+          "metric": "optical.tx_power_dbm",
+          "endpoint": "optical",
+          "method": "regex",
+          "expression": "id=[\"']out_power_title[\"'][^>]*>[^<]*</td>\\s*<td[^>]*class=[\"']tabal_right[\"'][^>]*>\\s*([-+]?\\d+(?:\\.\\d+)?)",
+          "transforms": [
+            "number"
+          ],
+          "value_type": "dbm",
+          "availability_on_missing": "unavailable"
+        },
+        {
+          "id": "optical-rx",
+          "metric": "optical.rx_power_dbm",
+          "endpoint": "optical",
+          "method": "regex",
+          "expression": "id=[\"']in_power_title[\"'][^>]*>[^<]*</td>\\s*<td[^>]*class=[\"']tabal_right[\"'][^>]*>\\s*([-+]?\\d+(?:\\.\\d+)?)",
+          "transforms": [
+            "number"
+          ],
+          "value_type": "dbm",
+          "availability_on_missing": "unavailable"
+        },
+        {
+          "id": "optical-temperature",
+          "metric": "optical.temperature_c",
+          "endpoint": "optical",
+          "method": "regex",
+          "expression": "id=[\"']temp_title[\"'][^>]*>[^<]*</td>\\s*<td[^>]*class=[\"']tabal_right[\"'][^>]*>\\s*([-+]?\\d+(?:\\.\\d+)?)",
+          "transforms": [
+            "number"
+          ],
+          "value_type": "celsius",
+          "availability_on_missing": "unsupported"
+        },
+        {
+          "id": "optical-voltage",
+          "metric": "optical.supply_voltage_v",
+          "endpoint": "optical",
+          "method": "regex",
+          "expression": "id=[\"']voltage_title[\"'][^>]*>[^<]*</td>\\s*<td[^>]*class=[\"']tabal_right[\"'][^>]*>\\s*([-+]?\\d+(?:\\.\\d+)?)",
+          "transforms": [
+            "number"
+          ],
+          "value_type": "volt",
+          "availability_on_missing": "unsupported"
+        },
+        {
+          "id": "optical-bias",
+          "metric": "optical.bias_current_ma",
+          "endpoint": "optical",
+          "method": "regex",
+          "expression": "id=[\"']bais_title[\"'][^>]*>[^<]*</td>\\s*<td[^>]*class=[\"']tabal_right[\"'][^>]*>\\s*([-+]?\\d+(?:\\.\\d+)?)",
+          "transforms": [
+            "number"
+          ],
+          "value_type": "milliamp",
+          "availability_on_missing": "unsupported"
+        },
+        {
+          "id": "optical-mode",
+          "metric": "optical.pon_mode",
+          "endpoint": "device_info",
+          "method": "regex",
+          "expression": "var\\s+pon_type\\s*=\\s*['\"]([^'\"]*)['\"]",
+          "transforms": [
+            "strip"
+          ],
+          "value_type": "string",
+          "availability_on_missing": "unavailable"
+        },
+        {
+          "id": "optical-registration",
+          "metric": "optical.registration_state",
+          "endpoint": "device_info",
+          "method": "regex",
+          "expression": "var\\s+ONT_state\\s*=\\s*['\"]([^'\"]*)['\"]",
+          "transforms": [
+            "strip"
+          ],
+          "value_type": "string",
+          "availability_on_missing": "unavailable"
+        },
+        {
+          "id": "optical-loid",
+          "metric": "optical.loid",
+          "endpoint": "device_info",
+          "method": "regex",
+          "expression": "id=[\"']ONU_LOID[\"'][^>]*>([^<]+)</td>",
+          "transforms": [
+            "strip"
+          ],
+          "value_type": "string",
+          "availability_on_missing": "unsupported"
+        },
+        {
+          "id": "wan-name",
+          "metric": "wan.connection_name",
+          "endpoint": "wan_state",
+          "method": "regex",
+          "expression": "id=['\"]wan_mode_0['\"][^>]*>([^<]+)</td>",
+          "transforms": [
+            "strip"
+          ],
+          "value_type": "string",
+          "availability_on_missing": "unavailable"
+        },
+        {
+          "id": "wan-type",
+          "metric": "wan.connection_type",
+          "endpoint": "wan_state",
+          "method": "regex",
+          "expression": "id=['\"]ip_mode_0['\"][^>]*>([^<]+)</td>",
+          "transforms": [
+            "strip"
+          ],
+          "value_type": "string",
+          "availability_on_missing": "unavailable"
+        },
+        {
+          "id": "wan-status",
+          "metric": "wan.status",
+          "endpoint": "wan_state",
+          "method": "regex",
+          "expression": "id=['\"]wan_state_0['\"][^>]*>\\d+</td>\\s*<td[^>]*>([^<]+)</td>",
+          "transforms": [
+            "strip"
+          ],
+          "value_type": "string",
+          "availability_on_missing": "unavailable"
+        },
+        {
+          "id": "wan-public-ip",
+          "metric": "wan.public_ip",
+          "endpoint": "wan_state",
+          "method": "regex",
+          "expression": "id=['\"]wan_ip_0['\"][^>]*>([^<]+)</td>",
+          "transforms": [
+            "strip"
+          ],
+          "value_type": "ip_address",
+          "availability_on_missing": "unavailable"
+        },
+        {
+          "id": "wan-gateway-ip",
+          "metric": "wan.gateway_ip",
+          "endpoint": "wan_state",
+          "method": "regex",
+          "expression": "var\\s+wan_gateway_bufftemp\\s*=\\s*'([^']*)\\|'",
+          "transforms": [
+            "decode_axs_ip"
+          ],
+          "value_type": "ip_address",
+          "availability_on_missing": "unavailable"
+        },
+        {
+          "id": "wan-dns",
+          "metric": "wan.dns_servers",
+          "endpoint": "wan_state",
+          "method": "regex",
+          "expression": "id=['\"]wan_V4dns_0['\"][^>]*>([^<]+)</td>",
+          "transforms": [
+            "strip"
+          ],
+          "value_type": "string",
+          "availability_on_missing": "unavailable"
+        },
+        {
+          "id": "wan-vlan",
+          "metric": "wan.vlan_id",
+          "endpoint": "wan_state",
+          "method": "regex",
+          "expression": "id=['\"]wan_vlan_0['\"][^>]*>(\\d+)/",
+          "transforms": [
+            "strip"
+          ],
+          "value_type": "string",
+          "availability_on_missing": "unsupported"
+        },
+        {
+          "id": "wan-uptime",
+          "metric": "wan.uptime_s",
+          "endpoint": "wan_state",
+          "method": "regex",
+          "expression": "var\\s+uptime_buff\\s*=\\s*'(\\d+)\\|'",
+          "transforms": [
+            "integer"
+          ],
+          "value_type": "duration_seconds",
+          "availability_on_missing": "unavailable"
+        },
+        {
+          "id": "device-mac-wan",
+          "metric": "device.mac_wan",
+          "endpoint": "wan_state",
+          "method": "regex",
+          "expression": "var\\s+wan_mac_buff\\s*=\\s*'([^'|]+)\\|'",
+          "transforms": [
+            "strip"
+          ],
+          "value_type": "mac_address",
+          "availability_on_missing": "unsupported"
+        },
+        {
+          "id": "wan-mac",
+          "metric": "wan.mac",
+          "endpoint": "wan_state",
+          "method": "regex",
+          "expression": "var\\s+wan_mac_buff\\s*=\\s*'([^'|]+)\\|'",
+          "transforms": [
+            "strip"
+          ],
+          "value_type": "mac_address",
+          "availability_on_missing": "unsupported",
+          "priority": 20
+        },
+        {
+          "id": "voip-number",
+          "metric": "voip.phone_number",
+          "endpoint": "voip",
+          "method": "regex",
+          "expression": "id=[\"']phone_number[\"'][^>]*>([^<]+)</td>",
+          "transforms": [
+            "strip"
+          ],
+          "value_type": "string",
+          "availability_on_missing": "unavailable"
+        },
+        {
+          "id": "voip-line-status",
+          "metric": "voip.line_status",
+          "endpoint": "voip",
+          "method": "regex",
+          "expression": "var\\s+voip_regStatus_1\\s*=\\s*'([^']*)'",
+          "transforms": [
+            "voip_status_label"
+          ],
+          "value_type": "string",
+          "availability_on_missing": "unsupported",
+          "transform_options": {
+            "voip_status_label": {
+              "codes": {
+                "0": "INACTIVE",
+                "1": "REGISTERING",
+                "2": "IDLE",
+                "3": "OFF_HOOK",
+                "4": "DIALING",
+                "5": "RING",
+                "6": "RINGBACK",
+                "7": "CONNECTING",
+                "8": "CONNECTED",
+                "9": "ON_HOOK",
+                "10": "DISCONNECTING",
+                "11": "BUSY",
+                "12": "REG_FAIL",
+                "13": "LINE_FAIL",
+                "14": "NOT_FOUND",
+                "15": "AUTH",
+                "16": "NO_RESPONSE",
+                "17": "IP_CONFIG"
+              },
+              "unknown": "unknown"
+            }
+          }
+        },
+        {
+          "id": "system-uptime",
+          "metric": "system.uptime_s",
+          "endpoint": "device_info",
+          "method": "regex",
+          "expression": "id=[\"']upTime[\"'][^>]*>([^<]+)</td>",
+          "transforms": [
+            "duration_text"
+          ],
+          "value_type": "duration_seconds",
+          "availability_on_missing": "unavailable"
+        },
+        {
+          "id": "system-cpu",
+          "metric": "system.cpu_percent",
+          "endpoint": "device_info",
+          "method": "regex",
+          "expression": "id=[\"']CPU_rate[\"'][^>]*>[^<]*</td>\\s*<td[^>]*class=[\"']tabal_right[\"'][^>]*>\\s*([-+]?\\d+(?:\\.\\d+)?)",
+          "transforms": [
+            "number"
+          ],
+          "value_type": "percent",
+          "availability_on_missing": "unsupported"
+        },
+        {
+          "id": "system-memory",
+          "metric": "system.memory_percent",
+          "endpoint": "device_info",
+          "method": "regex",
+          "expression": "id=[\"']mem_rate[\"'][^>]*>[^<]*</td>\\s*<td[^>]*class=[\"']tabal_right[\"'][^>]*>\\s*([-+]?\\d+(?:\\.\\d+)?)",
+          "transforms": [
+            "number"
+          ],
+          "value_type": "percent",
+          "availability_on_missing": "unsupported"
+        },
+        {
+          "id": "system-uplink",
+          "metric": "system.uplink_mode",
+          "endpoint": "device_info",
+          "method": "regex",
+          "expression": "var\\s+pon_type\\s*=\\s*['\"]([^'\"]*)['\"]",
+          "transforms": [
+            "strip"
+          ],
+          "value_type": "string",
+          "availability_on_missing": "unsupported"
+        },
+        {
+          "id": "dhcp-clients",
+          "collection": "devices",
+          "endpoint": "dhcp_clients",
+          "method": "regex_objects",
+          "expression": "(?is)<TR\\s+class=['\"]tabal_01['\"][^>]*>\\s*<TD[^>]*>(?P<id>[^<]*)</TD>\\s*<TD[^>]*>(?P<hostname>[^<]*)</TD>\\s*<TD[^>]*>(?P<mac_address>[^<]*)</TD>\\s*<TD[^>]*>(?P<ip_address>[^<]*)</TD>\\s*<TD[^>]*>(?P<lease>[^<]*)</TD>\\s*<TD[^>]*>(?P<address_source>[^<]*)</TD>",
+          "item_fields": {
+            "id": {
+              "target": "id",
+              "field": "id",
+              "transforms": [
+                "strip"
+              ]
+            },
+            "hostname": {
+              "target": "hostname",
+              "field": "hostname",
+              "transforms": [
+                "strip"
+              ]
+            },
+            "mac_address": {
+              "target": "mac_address",
+              "field": "mac_address",
+              "transforms": [
+                "strip"
+              ]
+            },
+            "ip_address": {
+              "target": "ip_address",
+              "field": "ip_address",
+              "transforms": [
+                "decode_axs_ip",
+                "strip"
+              ]
+            },
+            "address_source": {
+              "target": "address_source",
+              "field": "address_source",
+              "transforms": [
+                "strip"
+              ]
+            }
+          },
+          "availability_on_missing": "unavailable",
+          "dedupe_items": true
+        },
+        {
+          "id": "ssids",
+          "collection": "ssids",
+          "endpoint": "wifi_state",
+          "method": "regex_objects",
+          "expression": "(?is)<td[^>]*name=['\"]ssidName(?P<index>\\d)['\"][^>]*>(?P<name>[^<]*)</td>",
+          "item_fields": {
+            "name": {
+              "target": "name",
+              "field": "name",
+              "transforms": [
+                "strip"
+              ]
+            }
+          },
+          "availability_on_missing": "unsupported",
+          "dedupe_items": true
+        }
+      ],
+      "validation": [
+        {
+          "metric": "device.manufacturer",
+          "rule": "non_empty",
+          "on_failure": "invalid"
+        },
+        {
+          "metric": "device.model",
+          "rule": "non_empty",
+          "on_failure": "invalid"
+        },
+        {
+          "metric": "device.serial",
+          "rule": "non_empty",
+          "on_failure": "invalid"
+        },
+        {
+          "metric": "wan.public_ip",
+          "rule": "ipv4",
+          "on_failure": "invalid"
+        },
+        {
+          "metric": "device.mac_wan",
+          "rule": "mac",
+          "on_failure": "invalid"
+        },
+        {
+          "metric": "wan.mac",
+          "rule": "mac",
+          "on_failure": "invalid"
+        },
+        {
+          "metric": "wan.gateway_ip",
+          "rule": "ipv4",
+          "on_failure": "invalid"
+        },
+        {
+          "metric": "wan.uptime_s",
+          "rule": "duration_seconds",
+          "on_failure": "invalid"
+        },
+        {
+          "metric": "optical.tx_power_dbm",
+          "rule": "dbm_range",
+          "options": {
+            "min": -40,
+            "max": 10
+          },
+          "on_failure": "invalid"
+        },
+        {
+          "metric": "optical.rx_power_dbm",
+          "rule": "dbm_range",
+          "options": {
+            "min": -40,
+            "max": 10
+          },
+          "on_failure": "invalid"
+        },
+        {
+          "metric": "voip.phone_number",
+          "rule": "phone_e164",
+          "on_failure": "invalid"
+        },
+        {
+          "metric": "system.uptime_s",
+          "rule": "duration_seconds",
+          "on_failure": "invalid"
+        },
+        {
+          "metric": "devices.count",
+          "rule": "number",
+          "on_failure": "invalid"
+        }
+      ],
+      "dependencies": {
+        "login": [
+          "login_page"
+        ],
+        "device_info": [
+          "login"
+        ],
+        "wan_state": [
+          "login"
+        ],
+        "optical": [
+          "login"
+        ],
+        "voip": [
+          "login"
+        ],
+        "wifi_state": [
+          "login"
+        ],
+        "dhcp_clients": [
+          "login"
+        ]
+      },
+      "capabilities": [
+        "device_identity",
+        "wan",
+        "optical",
+        "voip",
+        "system",
+        "connected_devices",
+        "wifi"
+      ],
+      "limitations": [
+        "Only fields observed on one HG6243C are described here.",
+        "Speed testing is local to the host and is not provided by this connector.",
+        "GPON SN, base MAC, IPv6, LAN port status, MTU, NAT, and PPPoE username are not exposed by the observed pages.",
+        "Wi-Fi is mapped only as an SSID name collection; passwords and other secrets are never extracted.",
+        "Compatibility must be confirmed against the physical device before this profile replaces hardcoded logic."
+      ]
+    },
+    {
       "id": "huawei.hg8145x6",
       "display_name": "Huawei HG8145X6-10 (observed)",
       "status": "observed",

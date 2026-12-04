@@ -2,9 +2,10 @@
 
 **Status:** foundation, optional manufacturer/model/firmware metadata, and
 Profile Builder registration support are **implemented** (M2 deployed, M3
-implemented). The shipped catalog is valid and live, but it contains only one
-enabled real profile (`fiberhome.hg6145f1`) and synthetic test profiles. No
-Huawei or ZTE profiles exist.
+implemented). The shipped catalog is valid and live and contains three enabled
+`observed` profiles (`fiberhome.hg6145f1`, `fiberhome.hg6243c`, and
+`huawei.hg8145x6`) plus synthetic test profiles. No ZTE profile exists, and no
+shipped profile has `verified` status yet.
 
 Authoritative files:
 
@@ -194,17 +195,30 @@ false`, contain `__OBSERVE_*__` placeholders, and list `manual_review` steps.
 imported profile disabled, never rewrites existing entries, and verifies the
 written catalog. See `docs/PROFILE_BUILDER_SPEC.md`.
 
-## Current real profile
+## Current shipped profiles
 
-`fiberhome.hg6145f1` is enabled with `status: "observed"`. It declares a
-pre-auth model rule for `HG6145F1`, a `fiberhome_aes` login flow, explicit
-logout, 52 extraction rules across device identity, WAN, optical, system, VoIP,
-and collections (`devices`, `lan_ports`, `ssids`), plus validation rules. No
-credential values, phone numbers, public IPs, or serial numbers are stored.
+All three profiles are enabled with `status: "observed"` and
+`evidence.verified: true`. The evidence flag records reviewed, sanitized
+device-derived observations; it does not mean the profile status is `verified`
+or that physical-device compatibility has been established.
 
-Known limitations are recorded in the profile: only one observed device, local
-Speedtest rather than router Speedtest, unmapped IPv6/USB fields, and the need
-for physical comparison before compatibility can be claimed.
+- `fiberhome.hg6145f1` — FiberHome HG6145F1, `fiberhome_aes` login flow, 52
+  extraction rules across device identity, WAN, optical, system, VoIP, and
+  collections (`devices`, `lan_ports`, `ssids`).
+- `fiberhome.hg6243c` — FiberHome HG6243C, `fiberhome_asp_form` login flow, 31
+  extraction rules across device identity, WAN, optical, VoIP, system, and
+  collections (`devices`, `ssids`).
+- `huawei.hg8145x6` — Huawei HG8145X6-10, `huawei_nonce_form` login flow, 31
+  extraction rules across device identity, WAN, optical, VoIP, system, and
+  collections (`devices`, `ssids`).
+
+No credential values, phone numbers, public IPs, or serial numbers are stored
+in any profile.
+
+Known limitations are recorded per profile. They include single observed
+devices, local Speedtest rather than router Speedtest, unmapped or unexposed
+fields, and the need for physical comparison before compatibility can be
+claimed.
 
 ## M2 gap closure
 

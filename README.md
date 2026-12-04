@@ -131,9 +131,24 @@ gateway detection → device identification → ConnectorManager → connectors.
 Connector profiles are declarative JSON in `config/connectors.json`, validated
 against `config/connector.schema.json`; editable credential pre-fills live in
 `config/default_credentials.json`. `auth_handlers.py` contains a fixed registry
-of trusted Python handlers. The FiberHome handler delegates AES encryption to
-`gateway.fhencrypt`; profile JSON never evaluates code. `legacy_view.py` is kept
+of trusted Python handlers. The FiberHome handlers delegate AES encryption to
+`gateway.fhencrypt` / `gateway.fhencrypt_asp`; the Huawei handler performs its
+token form flow. Profile JSON never evaluates code. `legacy_view.py` is kept
 only for physical-equivalence comparison and is not imported by `app.py`.
+
+### Shipped connector profiles
+
+| Connector ID | Device | Catalog status | Evidence | Physical compatibility |
+|---|---|---|---|---|
+| `fiberhome.hg6145f1` | FiberHome HG6145F1 | `observed` | `evidence.verified: true`; redacted HTTP responses from one physical gateway | Not evaluated |
+| `fiberhome.hg6243c` | FiberHome HG6243C | `observed` | `evidence.verified: true`; sanitized ASP/HAR pages from a local management interface | Not evaluated |
+| `huawei.hg8145x6` | Huawei HG8145X6-10 | `observed` | `evidence.verified: true`; sanitized ASP pages from a local management interface | Not evaluated |
+
+`observed` is the current highest shipped profile status. The separate
+`evidence.verified: true` flag means the captured, sanitized device evidence was
+reviewed; it does not promote a profile to `verified` or prove compatibility.
+No profile has `verified` status yet, because that requires normalized-output
+comparison on the physical device.
 
 Authoritative contracts and status are documented in
 `docs/ARCHITECTURE.md`, `docs/DATA_MODEL.md`,
@@ -141,12 +156,13 @@ Authoritative contracts and status are documented in
 `docs/DISCOVERY_SPEC.md`, `docs/PROFILE_BUILDER_SPEC.md`, and
 `docs/MIGRATION_PLAN.md`.
 
-Current limitations: schema validation is an in-house subset; only one real
-profile (FiberHome HG6145F1) exists; physical FiberHome equivalence is not
-evaluated. The Profile Builder now supports an offline, credential-free dry run
-against sanitized fixtures. The manufacturer selector constrains discovery to
-associated enabled profiles, while requests that omit it retain legacy
-all-profile discovery.
+Current limitations: schema validation is an in-house subset; all three shipped
+profiles are `observed` and none is `verified`; physical-device equivalence is
+not evaluated for any profile. The Profile Builder supports an offline,
+credential-free dry run against sanitized fixtures. The manufacturer selector
+constrains discovery to associated enabled profiles, while requests that omit
+it retain legacy all-profile discovery. FiberHome has two linked profiles,
+Huawei has one, and no ZTE profile is shipped.
 
 ## Restored dashboard and internal connector selection
 
@@ -221,7 +237,7 @@ python3 -m unittest discover -s tests -v
 ## Files
 
 - `app.py` — Flask server, discovery/connect/data APIs, speedtest worker; no vendor-specific normalization
-- `gateway.py` — gateway detection and the legacy FiberHome client/AES helper used only by the controlled handler and regression tests
+- `gateway.py` — gateway detection, legacy FiberHome client, and AES helpers used by the controlled auth handlers and regression tests
 - `models/` — universal normalized FTTH model (seven domains, explicit availability states, safe dialer actions)
 - `connector_manager.py` — catalog loading, validation, identification scoring, credential suggestions
 - `connector_executor.py` — profile-driven endpoint execution, extraction, validation, collections, sessions and errors

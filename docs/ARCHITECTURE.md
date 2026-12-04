@@ -43,18 +43,35 @@ optional manufacturer hint; the backend owns connector selection.
 |---|---|---|
 | `app.py` | **Implemented** | Flask routes, single active session state, discovery orchestration, connect/data/disconnect, session, manufacturers, login defaults, speedtest worker and public model serialization. |
 | `connector_manager.py` | **Implemented** | Loads catalog/credentials/schema, in-house schema validation, cross-checks, lookup, identification scoring, credential-suggestion lookup, compatibility context. |
-| `connector_executor.py` | **Implemented** | Endpoint dependency ordering, dynamic value resolution, HTTP GET/POST, JSON parsing, extraction methods, transforms, validation, collections, derived aggregates, endpoint errors, one reauthentication on session expiry, explicit logout. |
-| `auth_handlers.py` | **Implemented** | Fixed handler registry: `none`, `http_basic`, `http_digest`, `form`, `session`, `token`, `fiberhome_aes`. No profile text is evaluated as code. |
-| `gateway.py` | **Partial** | Active: `detect_gateway()` and `fhencrypt()`. `RouterClient` and its plain/basic/fiberhome modes remain only for legacy comparison and regression; the live app does not call them. |
+| `connector_executor.py` | **Implemented** | Endpoint dependency ordering, dynamic value resolution, HTTP GET/POST, JSON/HTML parsing, extraction methods, transforms, validation, collections, derived aggregates, endpoint errors, one reauthentication on session expiry, explicit logout. |
+| `auth_handlers.py` | **Implemented** | Fixed handler registry: `none`, `http_basic`, `http_digest`, `form`, `session`, `token`, `fiberhome_aes`, `fiberhome_asp_form`, `huawei_nonce_form`. No profile text is evaluated as code. |
+| `gateway.py` | **Partial** | Active: `detect_gateway()`, `fhencrypt()`, and `fhencrypt_asp()` for the controlled FiberHome flows. `RouterClient` and its plain/basic/fiberhome modes remain only for legacy comparison and regression; the live app does not call them. |
 | `models/` | **Implemented** | Seven domains, 61 stable metric IDs, explicit availability states, source values, collections, connected devices, VoIP lines, safe `tel:` call actions. |
-| `config/connectors.json` | **Implemented, partial coverage** | One enabled, observed real profile (`fiberhome.hg6145f1`) plus synthetic test profiles in tests. No Huawei or ZTE profiles. |
+| `config/connectors.json` | **Implemented, partial coverage** | Three enabled `observed` profiles (`fiberhome.hg6145f1`, `fiberhome.hg6243c`, `huawei.hg8145x6`) plus synthetic test profiles in tests. No ZTE profile. |
 | `config/connector.schema.json` | **Implemented, partial validator** | Declarative profile contract. Validation uses an in-house subset of JSON Schema; see `docs/CONNECTOR_PROFILE_SPEC.md`. |
-| `config/default_credentials.json` | **Implemented** | FiberHome pre-fill values and provenance; generic suggestion has no defaults. No fallback password is configured. Not stored in profiles or public responses. |
-| `config/equipment.json` | **Implemented** | Manufacturer selector catalog (`fiberhome`, `huawei`, `zte`) with `profiles` arrays linking manufacturer IDs to connector IDs. Only FiberHome currently has a link. |
+| `config/default_credentials.json` | **Implemented** | Editable FiberHome and Huawei pre-fill suggestions with provenance; the generic suggestion has no defaults. No fallback password is configured. Values are not stored in profiles or public responses. |
+| `config/equipment.json` | **Implemented** | Manufacturer selector catalog (`fiberhome`, `huawei`, `zte`) with `profiles` arrays linking manufacturer IDs to connector IDs. FiberHome links two profiles, Huawei links one, and ZTE links none. |
 | `tools/connector_builder.py` | **Implemented** | `create`, `validate`, `validate-draft`, `import-draft`, `list`, declarative `configure`, canonical `map`, fixture-only `inspect`/`test`, trusted-handler/metric/manufacturer listings, and explicit `register --approve`. |
 | `profile_safety.py` | **Implemented** | Vendor-neutral method/path/scheme/gateway validation, gateway-pinned URL construction, redirect rejection, timeout-safe requests, and bounded response size shared by builder, manager, executor, and API boundary. |
 | `templates/index.html`, `static/app.js` | **Implemented** | Restored dashboard presentation with bindings to canonical metric IDs. Speedtest display reset is page-scoped; backend state is unchanged. |
 | `legacy_view.py` | **Implemented, comparison only** | Historical normalization retained for physical-equivalence evidence; not imported by `app.py`. |
+
+### Shipped connector profiles
+
+All three shipped profiles are enabled with catalog `status: "observed"` and
+`evidence.verified: true`. These are separate fields: the evidence flag records
+that sanitized, device-derived observations were reviewed; the catalog status
+remains `observed` because no profile has passed physical-device
+normalized-output comparison. No profile is `verified` yet.
+
+| Connector ID | Device | Status | Evidence source | Compatibility |
+|---|---|---|---|---|
+| `fiberhome.hg6145f1` | FiberHome HG6145F1 | `observed` | Redacted HTTP responses from one physical gateway (Phase 1 audit) | Not evaluated |
+| `fiberhome.hg6243c` | FiberHome HG6243C | `observed` | Sanitized ASP/HTML and HAR pages from a local management interface | Not evaluated |
+| `huawei.hg8145x6` | Huawei HG8145X6-10 | `observed` | Sanitized ASP/HTML pages from a local management interface | Not evaluated |
+
+The manufacturer catalog links the two FiberHome profiles and the Huawei
+profile. ZTE remains selectable but has no shipped profile.
 
 ## Request flows
 
@@ -162,15 +179,16 @@ Speedtest status is served from the PWA cache.
   linked enabled profiles; see `docs/DISCOVERY_SPEC.md`.
 - **Partial:** `SchemaValidator` implements only the JSON Schema keywords used
   by the shipped schema, not full Draft 2020-12.
-- **Partial:** no Huawei or ZTE connector profiles exist; only the FiberHome
-  profile and synthetic test profiles exist.
+- **Partial:** FiberHome and Huawei have shipped profiles; no ZTE connector
+  profile exists. All three shipped profiles remain `observed`, not `verified`.
 - **Partial:** XPath/CSS extraction is explicitly rejected. Retries and
   per-domain refresh policies are not implemented.
 - **Implemented:** the Profile Builder validates profiles and runs redacted,
   credential-free dry runs against sanitized offline fixtures; physical
   compatibility is still not evaluated.
-- **Not evaluated:** no physical FiberHome old-vs-new normalized-output
-  equivalence evidence exists. Mocked HTTP tests are not compatibility proof.
+- **Not evaluated:** no physical-device old-vs-new normalized-output
+  equivalence evidence exists for any shipped profile. Mocked HTTP tests and
+  captured pages are not compatibility proof.
 - **Implemented:** M2 adds explicit manufacturer/model/firmware metadata and
   manufacturer-constrained discovery while preserving legacy clients that omit
   `manufacturer_id`.

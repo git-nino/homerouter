@@ -101,6 +101,10 @@ gateway, gateway_detected, supported, username, password, message
 ```
 
 - `supported` is true only when discovery selected a profile.
+- `gateway` is the gateway that discovery actually detected. The credential
+  suggestion's `default_gateway` is only a fallback pre-fill for when detection
+  fails; it must not replace a detected host, otherwise `/api/connect` probes the
+  wrong address and reports the selected manufacturer as unsupported.
 - `username` and `password` are editable pre-fill values from the selected
   profile's credential suggestion. Unsupported gateways use the generic
   suggestion, which has no defaults and returns empty strings; no credentials

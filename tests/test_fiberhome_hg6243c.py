@@ -10,6 +10,7 @@ import json
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -131,6 +132,22 @@ class CatalogTests(Hg6243cTestCase):
         result = self.manager.identify(probe["observations"], phase="pre_auth")
         self.assertIn(PROFILE_ID, result["profile_ids"])
 
+    def test_preauth_identification_tolerates_a_login_action_variant(self):
+        # Firmware variants may rename the form action; the page still uses the
+        # FiberHome ASP fhencrypt helper and loginPageAccessCheck.
+        text = _load("login_inter.asp").replace("webLogin", "signin")
+        self.assertNotIn("webLogin", text)
+        executor = ConnectorExecutor(
+            self.connector, "192.168.1.1", {},
+            manager=self.manager,
+            session=FakeSession({
+                "/login_inter.asp": _response(text),
+            }),
+        )
+        probe = executor.discover()
+        result = self.manager.identify(probe["observations"], phase="pre_auth")
+        self.assertIn(PROFILE_ID, result["profile_ids"])
+
 
 class AuthenticationTests(Hg6243cTestCase):
     def test_login_encrypts_both_fields_and_accepts_the_expected_redirect(self):
@@ -215,6 +232,74 @@ class ExtractionTests(Hg6243cTestCase):
             ["fh_test", "fh_test_ssid2", "fh_test_ssid3", "fh_test_ssid4"],
         )
         self.assertEqual(data["endpoint_errors"], [])
+
+
+class AppDiscoveryIntegrationTests(Hg6243cTestCase):
+    """Exercise the real app discovery/connect path with fixture HTTP."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        # app.py probes at import time; keep that first import offline.
+        with patch("gateway.detect_gateway", return_value={
+            "gateway": "192.168.1.1", "model": "", "detected": True,
+        }):
+            import app as app_module
+        cls.app_module = app_module
+
+    def setUp(self):
+        self.original_state = dict(self.app_module.state)
+        self.app_module.state["manager"] = self.manager
+        self.app_module.state["discovery"] = None
+        self.app_module.state["gateway"] = {
+            "gateway": "192.168.1.1", "model": "", "detected": False,
+        }
+
+    def tearDown(self):
+        self.app_module.state.clear()
+        self.app_module.state.update(self.original_state)
+
+    def test_fixture_device_is_discovered_and_connects_end_to_end(self):
+        routes = _page_routes()
+        # The HG6243C ASP firmware does not serve the legacy JSON API.
+        routes["/cgi-bin/ajax"] = _response("bad request", status_code=400)
+
+        class FixtureExecutor(ConnectorExecutor):
+            def __init__(self, connector, gateway, credentials=None,
+                         manager=None, session=None):
+                super().__init__(
+                    connector, gateway, credentials or {}, manager=manager,
+                    session=FakeSession(routes),
+                )
+
+        detection = {
+            "gateway": "192.168.1.1", "model": "", "detected": True,
+        }
+        with patch.object(self.app_module, "detect_gateway",
+                          return_value=detection), \
+             patch.object(self.app_module, "ConnectorExecutor",
+                          FixtureExecutor):
+            discovery = self.app_module.run_discovery(
+                force=True, manufacturer_id="fiberhome"
+            )
+            self.assertEqual(discovery["selected_profile"], PROFILE_ID)
+            self.assertIn(
+                "fiberhome.hg6145f1", [row["id"] for row in discovery["profiles"]]
+            )
+
+            client = self.app_module.app.test_client()
+            response = client.post("/api/connect", json={
+                "gateway": "192.168.1.1",
+                "username": "user",
+                "password": "user1234",
+                "manufacturer_id": "fiberhome",
+            })
+
+        self.assertEqual(
+            response.status_code, 200, response.get_data(as_text=True)
+        )
+        self.assertTrue(response.get_json()["ok"])
+        self.assertTrue(self.app_module.state["connected"])
 
 
 if __name__ == "__main__":

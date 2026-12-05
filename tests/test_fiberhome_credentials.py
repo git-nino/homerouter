@@ -75,6 +75,27 @@ class FiberHomeCredentialTests(unittest.TestCase):
         self.assertEqual(payload["password"], GOOD_PASSWORD)
         self.assertNotIn(OBSOLETE_PASSWORD, json.dumps(payload))
 
+    def test_login_defaults_keep_the_detected_gateway_for_hg6243c(self):
+        # Regression: the hardcoded 192.168.1.1 convenience default used to
+        # overwrite a detected HG6243C on another address (for example
+        # 192.168.100.1). /api/connect then force-probed the wrong host and
+        # returned "Selected equipment (FiberHome) is not yet supported."
+        discovery = {
+            "gateway": "192.168.100.1",
+            "gateway_detected": True,
+            "detected": True,
+            "selected_profile": "fiberhome.hg6243c",
+        }
+        with patch.object(self.app_module, "run_discovery", return_value=discovery):
+            payload = self.client.get(
+                "/api/login-defaults?manufacturer_id=fiberhome"
+            ).get_json()
+        self.assertEqual(payload["gateway"], "192.168.100.1")
+        self.assertTrue(payload["gateway_detected"])
+        self.assertTrue(payload["supported"])
+        self.assertEqual(payload["username"], "user")
+        self.assertEqual(payload["password"], GOOD_PASSWORD)
+
     def test_submitted_password_is_used_exactly_once(self):
         attempts = []
         catalog = {"schema_version": 1, "connectors": [synthetic_connector()]}

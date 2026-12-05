@@ -391,6 +391,23 @@ class HuaweiLoginDefaultsTests(unittest.TestCase):
 
     def test_huawei_defaults_prefilled(self):
         payload = self.client.get('/api/login-defaults?manufacturer_id=huawei').get_json()
+        # A successful detection is authoritative; the vendor default must not
+        # overwrite the host that was actually found.
+        self.assertEqual(payload['gateway'], '198.51.100.220')
+        self.assertEqual(payload['username'], 'root')
+        self.assertEqual(payload['password'], '')
+
+    def test_huawei_vendor_default_used_only_when_detection_fails(self):
+        discovery = {
+            "gateway": "198.51.100.220",
+            "gateway_detected": False,
+            "detected": False,
+            "selected_profile": "huawei.hg8145x6",
+        }
+        with patch.object(self.app_module, "run_discovery", return_value=discovery):
+            payload = self.client.get(
+                '/api/login-defaults?manufacturer_id=huawei'
+            ).get_json()
         self.assertEqual(payload['gateway'], '192.168.100.1')
         self.assertEqual(payload['username'], 'root')
         self.assertEqual(payload['password'], '')

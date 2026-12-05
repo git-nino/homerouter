@@ -1249,11 +1249,11 @@
             "phase": "pre_auth",
             "source": "login_page",
             "field": "__text__",
-            "operator": "contains",
-            "value": "webLogin",
+            "operator": "regex",
+            "value": "(?i)(?:/goform/webLogin|fhencrypt\\s*\\(|loginPageAccessCheck)",
             "confidence": "partial",
             "weight": 60,
-            "evidence": "The unauthenticated login page posts credentials to the FiberHome ASP /goform/webLogin endpoint."
+            "evidence": "The unauthenticated FiberHome ASP login page posts fhencrypt-encrypted fields to /goform/webLogin. The regex accepts firmware variants that change the action or helper spelling while keeping the FiberHome ASP login page."
           }
         ]
       },

@@ -179,7 +179,16 @@ def _login_defaults(manager, discovery, manufacturer_id=""):
             )) or credential_key
     suggestion = manager.credential_suggestion(credential_key) or {}
     default_gateway = str(suggestion.get("default_gateway") or "").strip()
-    gateway = default_gateway or str(discovery.get("gateway") or "")
+    detected_gateway = str(discovery.get("gateway") or "").strip()
+    # The vendor default is only a convenience prefill for when detection
+    # fails. A detected gateway is authoritative: overwriting it with the
+    # hardcoded default makes /api/connect force-probe the wrong address,
+    # which surfaces as "Selected equipment (...) is not yet supported."
+    # because no profile can match that host.
+    if discovery.get("gateway_detected") and detected_gateway:
+        gateway = detected_gateway
+    else:
+        gateway = default_gateway or detected_gateway
     return {
         "gateway": gateway,
         "gateway_detected": bool(discovery.get("gateway_detected")),

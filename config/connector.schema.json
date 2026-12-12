@@ -479,6 +479,9 @@
         },
         "verify_tls": {
           "type": "boolean"
+        },
+        "allow_redirect": {
+          "type": "boolean"
         }
       }
     },

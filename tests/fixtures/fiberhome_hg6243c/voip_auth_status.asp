@@ -154,7 +154,7 @@ function LoadFrame()
     <tr class='tabal_01'>
       <td id="voip_NO" align="center">1</td>
       <td id="voip_state" align="center"></td>
-      <td id="phone_number" align="center">2135550100</td>
+      <td id="phone_number" align="center">21300000000</td>
       <td id="code1" align="center" style="display: none"></td>
       <td id="reason1" align="center" style="display: none">
       </td>

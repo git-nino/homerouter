@@ -272,26 +272,26 @@ function initValue()
   <tbody>
     <tr>
       <td class="tabal_left" width="25%" id="basicSSID1_title">SSID1 Name</td>
-      <td class="tabal_right"width="40%"name="ssidName1" id="ssidName1" size=20 >fh_test</td>
-      <!--td class="tabal_right"width="20%"name="ssidName1_mac" id="ssidName1_mac" >02:00:00:00:00:02</td-->
+      <td class="tabal_right"width="40%"name="ssidName1" id="ssidName1" size=20 >fh_81de68</td>
+      <!--td class="tabal_right"width="20%"name="ssidName1_mac" id="ssidName1_mac" >02:00:00:00:00:01</td-->
       <td class="tabal_right"name="ssidName1_enable" id="ssidName1_enable" size=20 ></td>
     </tr>
     <tr id="tr_ssid2">
       <td class="tabal_left" width="25%" id="basicSSID2_title">SSID2 Name</td>
-      <td class="tabal_right"width="40%"name="ssidName2" id="ssidName2" size=20 >fh_test_ssid2</td>
-      <!--td class="tabal_right"width="20%"name="ssidName2_mac" id="ssidName2_mac" >02:00:00:00:00:03</td-->
+      <td class="tabal_right"width="40%"name="ssidName2" id="ssidName2" size=20 >fh_81de68_ssid2</td>
+      <!--td class="tabal_right"width="20%"name="ssidName2_mac" id="ssidName2_mac" >02:00:00:00:00:02</td-->
       <td class="tabal_right"name="ssidName2_enable" id="ssidName2_enable" size=20 ></td>
     </tr>
     <tr id="tr_ssid3">
       <td class="tabal_left" width="25%" id="basicSSID3_title">SSID3 Name</td>
-      <td class="tabal_right"width="40%"name="ssidName3" id="ssidName3" size=20 >fh_test_ssid3</td>
-      <!--td class="tabal_right"width="20%"name="ssidName3_mac" id="ssidName3_mac" >02:00:00:00:00:04</td-->
+      <td class="tabal_right"width="40%"name="ssidName3" id="ssidName3" size=20 >fh_81de68_ssid3</td>
+      <!--td class="tabal_right"width="20%"name="ssidName3_mac" id="ssidName3_mac" >02:00:00:00:00:03</td-->
       <td class="tabal_right"name="ssidName3_enable" id="ssidName3_enable" size=20 ></td>
     </tr>
     <tr id="tr_ssid4">
       <td class="tabal_left" width="25%" id="basicSSID4_title">SSID4 Name</td>
-      <td class="tabal_right"width="40%"name="ssidName4" id="ssidName4" size=20 >fh_test_ssid4</td>
-      <!--td class="tabal_right"width="20%"name="ssidName4_mac" id="ssidName4_mac" >02:00:00:00:00:05</td-->
+      <td class="tabal_right"width="40%"name="ssidName4" id="ssidName4" size=20 >fh_81de68_ssid4</td>
+      <!--td class="tabal_right"width="20%"name="ssidName4_mac" id="ssidName4_mac" >02:00:00:00:00:04</td-->
       <td class="tabal_right"name="ssidName4_enable" id="ssidName4_enable" size=20 ></td>
     </tr>
   </tbody>

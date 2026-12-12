@@ -112,29 +112,29 @@ function initValue()
         <td width="8%" id="dhcp_StatusTitle">Status</td>
       </tr>
       <TR class='tabal_01'>
-<TD align='center'>1</TD><TD align='center'>test-laptop</TD><TD align='center'>02:00:00:00:00:11</TD><TD align='center'>192axs@o168axs@o1axs@o11</TD><TD align='center'>202329</TD><TD  align='center'>Dynamic</TD></TR>
+<TD align='center'>1</TD><TD align='center'>OPPO-A11k</TD><TD align='center'>02:00:00:00:00:01</TD><TD align='center'>192axs@o168axs@o1axs@o11</TD><TD align='center'>202329</TD><TD  align='center'>Dynamic</TD></TR>
 <TR class='tabal_01'>
-<TD align='center'>2</TD><TD align='center'>test-phone</TD><TD align='center'>02:00:00:00:00:12</TD><TD align='center'>192axs@o168axs@o1axs@o3</TD><TD align='center'>245725</TD><TD  align='center'>Dynamic</TD></TR>
+<TD align='center'>2</TD><TD align='center'>HONOR_View20-77c913f86d65</TD><TD align='center'>02:00:00:00:00:02</TD><TD align='center'>192axs@o168axs@o1axs@o3</TD><TD align='center'>245725</TD><TD  align='center'>Dynamic</TD></TR>
 <TR class='tabal_01'>
-<TD align='center'>3</TD><TD align='center'>test-client-3</TD><TD align='center'>02:00:00:00:00:24</TD><TD align='center'>192axs@o168axs@o1axs@o4</TD><TD align='center'>256206</TD><TD  align='center'>Dynamic</TD></TR>
+<TD align='center'>3</TD><TD align='center'>A05-de-Fouad</TD><TD align='center'>02:00:00:00:00:03</TD><TD align='center'>192axs@o168axs@o1axs@o4</TD><TD align='center'>256206</TD><TD  align='center'>Dynamic</TD></TR>
 <TR class='tabal_01'>
-<TD align='center'>4</TD><TD align='center'>test-client-4</TD><TD align='center'>02:00:00:00:00:26</TD><TD align='center'>192axs@o168axs@o1axs@o5</TD><TD align='center'>223751</TD><TD  align='center'>Dynamic</TD></TR>
+<TD align='center'>4</TD><TD align='center'>OPPO-A18</TD><TD align='center'>02:00:00:00:00:04</TD><TD align='center'>192axs@o168axs@o1axs@o5</TD><TD align='center'>223751</TD><TD  align='center'>Dynamic</TD></TR>
 <TR class='tabal_01'>
-<TD align='center'>5</TD><TD align='center'>test-client-5</TD><TD align='center'>02:00:00:00:00:23</TD><TD align='center'>192axs@o168axs@o1axs@o6</TD><TD align='center'>257277</TD><TD  align='center'>Dynamic</TD></TR>
+<TD align='center'>5</TD><TD align='center'>PF1B8BJ5</TD><TD align='center'>02:00:00:00:00:05</TD><TD align='center'>192axs@o168axs@o1axs@o6</TD><TD align='center'>257277</TD><TD  align='center'>Dynamic</TD></TR>
 <TR class='tabal_01'>
-<TD align='center'>6</TD><TD align='center'>test-client-6</TD><TD align='center'>02:00:00:00:00:25</TD><TD align='center'>192axs@o168axs@o1axs@o7</TD><TD align='center'>247668</TD><TD  align='center'>Dynamic</TD></TR>
+<TD align='center'>6</TD><TD align='center'>Khadija-s-A53</TD><TD align='center'>02:00:00:00:00:06</TD><TD align='center'>192axs@o168axs@o1axs@o7</TD><TD align='center'>247668</TD><TD  align='center'>Dynamic</TD></TR>
 <TR class='tabal_01'>
-<TD align='center'>7</TD><TD align='center'>test-client-7</TD><TD align='center'>02:00:00:00:00:31</TD><TD align='center'>192axs@o168axs@o1axs@o12</TD><TD align='center'>114751</TD><TD  align='center'>Dynamic</TD></TR>
+<TD align='center'>7</TD><TD align='center'>Galaxy-A02</TD><TD align='center'>02:00:00:00:00:07</TD><TD align='center'>192axs@o168axs@o1axs@o12</TD><TD align='center'>114751</TD><TD  align='center'>Dynamic</TD></TR>
 <TR class='tabal_01'>
-<TD align='center'>8</TD><TD align='center'>test-client-8</TD><TD align='center'>02:00:00:00:00:22</TD><TD align='center'>192axs@o168axs@o1axs@o9</TD><TD align='center'>257618</TD><TD  align='center'>Dynamic</TD></TR>
+<TD align='center'>8</TD><TD align='center'>SIRIN-MANEL-s-A12</TD><TD align='center'>02:00:00:00:00:08</TD><TD align='center'>192axs@o168axs@o1axs@o9</TD><TD align='center'>257618</TD><TD  align='center'>Dynamic</TD></TR>
 <TR class='tabal_01'>
-<TD align='center'>9</TD><TD align='center'></TD><TD align='center'>02:00:00:00:00:32</TD><TD align='center'>192axs@o168axs@o1axs@o10</TD><TD align='center'>222854</TD><TD  align='center'>Dynamic</TD></TR>
+<TD align='center'>9</TD><TD align='center'></TD><TD align='center'>02:00:00:00:00:09</TD><TD align='center'>192axs@o168axs@o1axs@o10</TD><TD align='center'>222854</TD><TD  align='center'>Dynamic</TD></TR>
 <TR class='tabal_01'>
-<TD align='center'>10</TD><TD align='center'>test-client-10</TD><TD align='center'>02:00:00:00:00:33</TD><TD align='center'>192axs@o168axs@o1axs@o13</TD><TD align='center'>201163</TD><TD  align='center'>Dynamic</TD></TR>
+<TD align='center'>10</TD><TD align='center'>Dbook141</TD><TD align='center'>02:00:00:00:00:0a</TD><TD align='center'>192axs@o168axs@o1axs@o13</TD><TD align='center'>201163</TD><TD  align='center'>Dynamic</TD></TR>
 <TR class='tabal_01'>
-<TD align='center'>11</TD><TD align='center'>test-client-11</TD><TD align='center'>02:00:00:00:00:34</TD><TD align='center'>192axs@o168axs@o1axs@o2</TD><TD align='center'>191066</TD><TD  align='center'>Dynamic</TD></TR>
+<TD align='center'>11</TD><TD align='center'>OPPO-A16</TD><TD align='center'>02:00:00:00:00:0b</TD><TD align='center'>192axs@o168axs@o1axs@o2</TD><TD align='center'>191066</TD><TD  align='center'>Dynamic</TD></TR>
 <TR class='tabal_01'>
-<TD align='center'>12</TD><TD align='center'>test-client-12</TD><TD align='center'>02:00:00:00:00:21</TD><TD align='center'>192axs@o168axs@o1axs@o15</TD><TD align='center'>258836</TD><TD  align='center'>Dynamic</TD></TR>
+<TD align='center'>12</TD><TD align='center'>A16-de-ahmed</TD><TD align='center'>02:00:00:00:00:0c</TD><TD align='center'>192axs@o168axs@o1axs@o15</TD><TD align='center'>258836</TD><TD  align='center'>Dynamic</TD></TR>
 
     </tbody>
   </table>

@@ -337,7 +337,12 @@ class ConnectorExecutor:
                     value = _dig(result.payload, field)
                     if value is not None and str(value) in invalid:
                         return True
-        for result in self.endpoint_results.values():
+        for endpoint_id, result in self.endpoint_results.items():
+            endpoint = self.endpoints.get(endpoint_id) or {}
+            # Pre-auth/public pages (e.g. login_inter.asp) are expected to look like
+            # login pages; only authenticated responses indicate an expired session.
+            if endpoint.get("auth") is False:
+                continue
             if self._looks_like_login_page(getattr(result, "text", "")):
                 return True
         return False
@@ -429,12 +434,12 @@ class ConnectorExecutor:
             for key, value in (values or {}).items()
         }
 
-    def execute_endpoint(
-        self, endpoint_id: str, *, allow_redirect: bool = False
-    ) -> EndpointResult:
+    def execute_endpoint(self, endpoint_id: str, *, allow_redirect: bool = False) -> EndpointResult:
         endpoint = self.endpoints.get(endpoint_id)
         if endpoint is None:
             raise EndpointError("unknown endpoint in connector profile")
+        if endpoint.get("allow_redirect") is True:
+            allow_redirect = True
 
         query = self._resolve_map(endpoint.get("query"), endpoint_id)
         body = self._resolve_map(endpoint.get("body"), endpoint_id)
@@ -477,6 +482,11 @@ class ConnectorExecutor:
             ) from exc
         try:
             if is_redirect(response.status_code) and not allow_redirect:
+                location = str(headers.get("Location", ""))
+                lowered = location.lower()
+                if any(marker in lowered for marker in ("login", "signin", "logon")):
+                    redirected_to_login = True
+                    raise SessionExpired("Gateway session expired. Please reconnect.")
                 raise EndpointError(f"unsafe HTTP {response.status_code} redirect")
             if response.status_code >= 400:
                 raise EndpointError(f"HTTP {response.status_code}")

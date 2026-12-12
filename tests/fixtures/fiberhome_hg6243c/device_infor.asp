@@ -351,7 +351,7 @@ function initValue()
     </tr>
     <tr id = "loid_tr">
       <td class="tabal_left" width="25%" >LOID</td>
-      <td class="tabal_right" id="ONU_LOID">TESTLOID</td>
+      <td class="tabal_right" id="ONU_LOID">fiberhome</td>
     </tr>
     <tr id = "CPU_rate_tr">
       <td class="tabal_left" width="25%" id="CPU_rate">CPU Usage</td>

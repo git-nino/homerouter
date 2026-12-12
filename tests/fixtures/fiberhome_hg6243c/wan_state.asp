@@ -30,7 +30,7 @@ var get_wan_detail = '';
 
 var wan_num = '1';
 var wan_mac_buff = '02:00:00:00:00:01|';
-var wan_gateway_bufftemp = '203axs@o0axs@o113axs@o1|';
+var wan_gateway_bufftemp = '41axs@o99axs@o0axs@o1|';
 var wan_gateway_buff = changeipAddress(wan_gateway_bufftemp);
 var uptime_buff = '47208|';
 var pppoe_state = '';
@@ -92,7 +92,7 @@ var IPv6_prefix_arr = IPv6_prefix.split("|");
         <td width="5%" align="center" id="wan_type">Connection Type</td>
       </tr>
       <tr id='record_0' class='tabal_01' onclick='selectLine(this.id);'>
-<td id='wan_state_0' align='center'>1</td><td id='wan_state_0' align='center'>Up</td><td id='wan_mode_0' align='center'>INTERNET</td><td id='ip_mode_0' align='center'>PPPoE</td><td id='wan_ip_0' align='center'>203.0.113.10</td><td id='wan_mask_0' align='center'>255.255.255.255</td><td id='wan_V4dns_0' align='center'>198.51.100.1</td><td id='wan_vlan_0' align='center'>12/255</td><td id='wan_type_0' align='center'>Route</td></tr>
+<td id='wan_state_0' align='center'>1</td><td id='wan_state_0' align='center'>Up</td><td id='wan_mode_0' align='center'>INTERNET</td><td id='ip_mode_0' align='center'>PPPoE</td><td id='wan_ip_0' align='center'>203.0.113.10</td><td id='wan_mask_0' align='center'>255.255.255.255</td><td id='wan_V4dns_0' align='center'>203.0.113.1</td><td id='wan_vlan_0' align='center'>12/255</td><td id='wan_type_0' align='center'>Route</td></tr>
 
     </tbody>
   </table>

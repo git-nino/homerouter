@@ -189,7 +189,6 @@ class FiberHomeAspFormAuthHandler(BaseAuthHandler):
                 "FiberHome ASP authentication profile is missing a login endpoint."
             )
 
-        # The observed page encrypts both fields in the browser before submit.
         self.executor.derived["encrypted_username"] = fhencrypt_asp(
             self.executor.username
         )
@@ -208,9 +207,10 @@ class FiberHomeAspFormAuthHandler(BaseAuthHandler):
             raise AuthenticationError("Gateway rejected the supplied credentials.")
 
         expected_location = success.get("location_contains")
-        location = self._header(result.headers, "Location")
-        if expected_location and str(expected_location) not in location:
-            raise AuthenticationError("Gateway rejected the supplied credentials.")
+        if expected_location:
+            location = self._header(result.headers, "Location")
+            if str(expected_location) not in location:
+                raise AuthenticationError("Gateway rejected the supplied credentials.")
 
         self._apply_session()
 

@@ -284,7 +284,12 @@ function renderVoip(model) {
   const phoneMetric = metric(model, 'voip', 'voip.phone_number');
   const registration = metric(model, 'voip', 'voip.registration_state');
   const action = model.call_action || { enabled: false, dial_uri: null };
-  const phone = READABLE_STATES.has(phoneMetric.availability) ? phoneMetric.value : null;
+  let phone = READABLE_STATES.has(phoneMetric.availability) ? phoneMetric.value : null;
+  if (typeof phone === 'string') {
+    // Display local format: replace leading country code 213 with 0 (e.g. 2134401234 -> 04401234).
+    if (phone.startsWith('+213')) phone = '0' + phone.slice(4);
+    else if (phone.startsWith('213')) phone = '0' + phone.slice(3);
+  }
   const stateText = metricText(registration);
 
   setText('voipPhone', phone);

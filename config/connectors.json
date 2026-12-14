@@ -2294,7 +2294,13 @@
                 307,
                 308
               ],
-              "location_contains": "account_self_admin_pldt.asp"
+              "location_not_contains": [
+                "return2login.asp",
+                "login_inter.asp",
+                "login.html",
+                "login.asp"
+              ],
+              "require_cookie": true
             },
             "session": {
               "id_field": "sessionid",
@@ -2302,7 +2308,8 @@
               "cookie": true
             }
           }
-        ]
+        ],
+        "logout_endpoint": "logout"
       },
       "endpoints": [
         {
@@ -2335,6 +2342,16 @@
           "description": "ASP login form post (AES-encrypted fields)."
         },
         {
+          "id": "logout",
+          "method": "GET",
+          "path": "/goform/logout",
+          "format": "html",
+          "timeout_seconds": 8,
+          "auth": false,
+          "allow_redirect": true,
+          "description": "Best-effort logout to release the ASP session."
+        },
+        {
           "id": "device_info",
           "method": "GET",
           "path": "/state/deviceInfor.asp",
@@ -2351,6 +2368,15 @@
           "timeout_seconds": 6,
           "auth": true,
           "description": "WAN state page."
+        },
+        {
+          "id": "lan_state",
+          "method": "GET",
+          "path": "/state/lan_state.asp",
+          "format": "html",
+          "timeout_seconds": 6,
+          "auth": true,
+          "description": "LAN state page (LAN IP and subnet)."
         },
         {
           "id": "optical_power",
@@ -2439,6 +2465,18 @@
           "availability_on_missing": "unsupported"
         },
         {
+          "id": "identity-serial",
+          "metric": "device.serial",
+          "endpoint": "device_info",
+          "method": "regex",
+          "expression": "id=\\\"serial_number\\\"[^>]*>[^<]*</td>\\s*<td[^>]*>\\s*([^<]+?)\\s*</td>",
+          "transforms": [
+            "strip"
+          ],
+          "value_type": "string",
+          "availability_on_missing": "unsupported"
+        },
+        {
           "id": "system-uptime",
           "metric": "system.uptime_s",
           "endpoint": "device_info",
@@ -2511,6 +2549,18 @@
           "availability_on_missing": "unavailable"
         },
         {
+          "id": "wan-connection-name",
+          "metric": "wan.connection_name",
+          "endpoint": "wan_state",
+          "method": "regex",
+          "expression": "id='wan_mode_0'[^>]*>\\s*([^<]+?)\\s*</td>",
+          "transforms": [
+            "strip"
+          ],
+          "value_type": "string",
+          "availability_on_missing": "unavailable"
+        },
+        {
           "id": "wan-conn-type",
           "metric": "wan.connection_type",
           "endpoint": "wan_state",
@@ -2539,12 +2589,61 @@
           "metric": "wan.vlan_id",
           "endpoint": "wan_state",
           "method": "regex",
-          "expression": "id='wan_vid_0'[^>]*>\\s*([^<]+?)\\s*</td>",
+          "expression": "id='wan_vlan_0'[^>]*>\\s*([0-9]+)(?:/[0-9]+)?\\s*</td>",
           "transforms": [
             "strip",
             "integer"
           ],
           "value_type": "integer",
+          "availability_on_missing": "unsupported"
+        },
+        {
+          "id": "wan-public-ip",
+          "metric": "wan.public_ip",
+          "endpoint": "wan_state",
+          "method": "regex",
+          "expression": "id='wan_ip_0'[^>]*>\\s*([^<]+?)\\s*</td>",
+          "transforms": [
+            "strip"
+          ],
+          "value_type": "ip_address",
+          "availability_on_missing": "unsupported"
+        },
+        {
+          "id": "wan-dns",
+          "metric": "wan.dns_servers",
+          "endpoint": "wan_state",
+          "method": "regex",
+          "expression": "id='wan_V4dns_0'[^>]*>\\s*([^<]+?)\\s*</td>",
+          "transforms": [
+            "strip"
+          ],
+          "value_type": "string",
+          "availability_on_missing": "unsupported"
+        },
+        {
+          "id": "wan-mac",
+          "metric": "wan.mac",
+          "endpoint": "wan_state",
+          "method": "regex",
+          "expression": "var\\s+wan_mac_buff\\s*=\\s*'([^|']+)",
+          "transforms": [
+            "strip"
+          ],
+          "value_type": "mac_address",
+          "availability_on_missing": "unsupported"
+        },
+        {
+          "id": "wan-gateway",
+          "metric": "wan.gateway_ip",
+          "endpoint": "wan_state",
+          "method": "regex",
+          "expression": "var\\s+wan_gateway_bufftemp\\s*=\\s*'([^|']+)",
+          "transforms": [
+            "decode_axs_ip",
+            "strip"
+          ],
+          "value_type": "ip_address",
           "availability_on_missing": "unsupported"
         },
         {
@@ -2572,16 +2671,181 @@
           "availability_on_missing": "unsupported"
         },
         {
+          "id": "optical-temperature",
+          "metric": "optical.temperature_c",
+          "endpoint": "optical_power",
+          "method": "regex",
+          "expression": "id=\\\"temp_title\\\"[^>]*>[^<]*</td>\\s*<td[^>]*>\\s*([0-9.]+)",
+          "transforms": [
+            "number"
+          ],
+          "value_type": "celsius",
+          "availability_on_missing": "unsupported"
+        },
+        {
+          "id": "optical-voltage",
+          "metric": "optical.supply_voltage_v",
+          "endpoint": "optical_power",
+          "method": "regex",
+          "expression": "id=\\\"voltage_title\\\"[^>]*>[^<]*</td>\\s*<td[^>]*>\\s*([0-9.]+)",
+          "transforms": [
+            "number"
+          ],
+          "value_type": "volt",
+          "availability_on_missing": "unsupported"
+        },
+        {
+          "id": "optical-bias",
+          "metric": "optical.bias_current_ma",
+          "endpoint": "optical_power",
+          "method": "regex",
+          "expression": "id=\\\"bais_title\\\"[^>]*>[^<]*</td>\\s*<td[^>]*>\\s*([0-9.]+)",
+          "transforms": [
+            "number"
+          ],
+          "value_type": "milliamp",
+          "availability_on_missing": "unsupported"
+        },
+        {
           "id": "voip-registration",
           "metric": "voip.registration_state",
           "endpoint": "voip_status",
           "method": "regex",
           "expression": "regStatus_1\\s*=\\s*'([^']*)'",
           "transforms": [
+            "voip_status_label"
+          ],
+          "value_type": "string",
+          "availability_on_missing": "unavailable",
+          "transform_options": {
+            "voip_status_label": {
+              "codes": {
+                "0": "INACTIVE",
+                "1": "REGISTERING",
+                "2": "IDLE",
+                "3": "OFF_HOOK",
+                "4": "DIALING",
+                "5": "RING",
+                "6": "RINGBACK",
+                "7": "CONNECTING",
+                "8": "CONNECTED",
+                "9": "ON_HOOK",
+                "10": "DISCONNECTING",
+                "11": "BUSY",
+                "12": "REG_FAIL",
+                "13": "LINE_FAIL",
+                "14": "NOT_FOUND",
+                "15": "AUTH",
+                "16": "NO_RESPONSE",
+                "17": "IP_CONFIG"
+              },
+              "unknown": "unknown"
+            }
+          }
+        },
+        {
+          "id": "voip-phone",
+          "metric": "voip.phone_number",
+          "endpoint": "voip_status",
+          "method": "regex",
+          "expression": "id=\\\"phone_number\\\"[^>]*>\\s*([^<]+?)\\s*</td>",
+          "transforms": [
             "strip"
           ],
           "value_type": "string",
-          "availability_on_missing": "unavailable"
+          "availability_on_missing": "unsupported"
+        },
+        {
+          "id": "devices-list",
+          "collection": "devices",
+          "endpoint": "dhcp_userlist",
+          "method": "regex_objects",
+          "expression": "(?is)<tr\\s+class='tabal_01'>\\s*<td[^>]*>\\s*(?P<row>\\d+)\\s*</td>\\s*<td[^>]*>\\s*(?P<hostname>[^<]*)\\s*</td>\\s*<td[^>]*>\\s*(?P<mac>[0-9A-Fa-f:]{17})\\s*</td>\\s*<td[^>]*>\\s*(?P<ip>[^<\\s]+)\\s*</td>\\s*<td[^>]*>\\s*(?P<hired>\\d+)\\s*</td>\\s*<td[^>]*>\\s*(?P<source>[^<]*)\\s*</td>",
+          "item_fields": {
+            "id": {
+              "field": "mac",
+              "target": "id",
+              "transforms": [
+                "strip"
+              ]
+            },
+            "hostname": {
+              "field": "hostname",
+              "target": "hostname",
+              "default": "unknown",
+              "transforms": [
+                "strip"
+              ]
+            },
+            "ip_address": {
+              "field": "ip",
+              "target": "ip_address",
+              "transforms": [
+                "decode_axs_ip",
+                "strip"
+              ]
+            },
+            "mac_address": {
+              "field": "mac",
+              "target": "mac_address",
+              "transforms": [
+                "strip"
+              ]
+            },
+            "address_source": {
+              "field": "source",
+              "target": "address_source",
+              "transforms": [
+                "strip"
+              ]
+            }
+          },
+          "availability_on_missing": "unavailable",
+          "dedupe_items": true
+        },
+        {
+          "id": "ssids",
+          "collection": "ssids",
+          "endpoint": "wireless_state",
+          "method": "regex_objects",
+          "expression": "(?is)<td[^>]*name=[\\\"']ssidName(?P<index>\\d+)[\\\"'][^>]*>\\s*(?P<name>[^<]+?)\\s*</td>",
+          "item_fields": {
+            "id": {
+              "field": "index",
+              "target": "id"
+            },
+            "name": {
+              "field": "name",
+              "target": "name",
+              "transforms": [
+                "strip"
+              ]
+            }
+          },
+          "availability_on_missing": "unsupported",
+          "dedupe_items": true
+        },
+        {
+          "id": "lan-info",
+          "collection": "lan_ports",
+          "endpoint": "lan_state",
+          "method": "regex_objects",
+          "expression": "(?is)var\\s+lanstate_ipaddr\\s*=\\s*'(?P<ip>[^']+)'",
+          "item_fields": {
+            "name": {
+              "literal": "LAN IP",
+              "target": "name"
+            },
+            "status": {
+              "field": "ip",
+              "target": "status",
+              "transforms": [
+                "decode_axs_ip",
+                "strip"
+              ]
+            }
+          },
+          "availability_on_missing": "unsupported"
         }
       ],
       "validation": [
@@ -2622,7 +2886,11 @@
         ],
         "dhcp_userlist": [
           "login"
-        ]
+        ],
+        "lan_state": [
+          "login"
+        ],
+        "logout": []
       },
       "capabilities": [
         "device_identity",

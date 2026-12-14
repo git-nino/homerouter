@@ -54,9 +54,15 @@ dashboard.
 | `session` | Same form flow; used by profile-based session login. |
 | `token` | Form flow plus an `Authorization: Bearer <token>` header from the session `id_field`. |
 | `fiberhome_aes` | Fetch seed, encrypt password through `gateway.fhencrypt`, submit login, check success, apply session state. |
+| `fiberhome_asp_form` | Encrypt username and password through `gateway.fhencrypt_asp`, POST the form, then check redirect status/location and session cookie. |
+| `huawei_nonce_form` | Fetch the nonce token, encode the password, POST the login form, then check the success field. |
 
 The success check requires a declared response field. It supports `allowed`
 values and a `not_equal` rejection value. A missing field fails the flow.
+Redirect-based flows may also declare `status_codes`, `location_contains`,
+`location_not_contains`, and `require_cookie`; these let a profile accept any
+non-login success redirect while rejecting an explicit login/error redirect or
+a response that did not establish a session.
 
 Session metadata may declare an `id_field`, `store`, `validity_field`, and
 `invalid_values`. Stored state contains session identifiers, never passwords.

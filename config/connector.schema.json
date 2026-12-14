@@ -366,6 +366,19 @@
             "location_contains": {
               "$ref": "#/$defs/nonEmptyString"
             },
+            "location_not_contains": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/nonEmptyString"
+                },
+                {
+                  "$ref": "#/$defs/stringList"
+                }
+              ]
+            },
+            "require_cookie": {
+              "type": "boolean"
+            },
             "status_codes": {
               "type": "array",
               "minItems": 1,

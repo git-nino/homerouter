@@ -196,6 +196,23 @@ class FiberHomeAspFormAuthHandler(BaseAuthHandler):
             self.executor.password
         )
 
+        # Match the browser form submission closely enough for firmware that
+        # validates the originating page and request origin.
+        base = f"{self.executor.scheme}://{self.executor.gateway}"
+        headers = self.executor.http.headers
+        headers.setdefault(
+            "User-Agent",
+            "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+            "(KHTML, like Gecko) Chrome/120.0 Safari/537.36",
+        )
+        headers.setdefault(
+            "Accept",
+            "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        )
+        headers.setdefault("Accept-Language", "en-US,en;q=0.9")
+        headers["Referer"] = f"{base}/login_inter.asp"
+        headers["Origin"] = base
+
         result = self.executor.execute_endpoint(login_id, allow_redirect=True)
         success = self.flow.get("success") or {}
         allowed_codes = success.get("status_codes") or [301, 302, 303, 307, 308]
@@ -206,11 +223,22 @@ class FiberHomeAspFormAuthHandler(BaseAuthHandler):
         if result.status_code not in allowed:
             raise AuthenticationError("Gateway rejected the supplied credentials.")
 
+        location = self._header(result.headers, "Location")
         expected_location = success.get("location_contains")
-        if expected_location:
-            location = self._header(result.headers, "Location")
-            if str(expected_location) not in location:
+        if expected_location and str(expected_location) not in location:
+            raise AuthenticationError("Gateway rejected the supplied credentials.")
+
+        rejected_locations = success.get("location_not_contains") or []
+        if isinstance(rejected_locations, str):
+            rejected_locations = [rejected_locations]
+        lowered_location = location.lower()
+        for marker in rejected_locations:
+            if str(marker).lower() in lowered_location:
                 raise AuthenticationError("Gateway rejected the supplied credentials.")
+
+        if success.get("require_cookie") is True:
+            if not self._header(result.headers, "Set-Cookie"):
+                raise AuthenticationError("Gateway did not establish a session.")
 
         self._apply_session()
 

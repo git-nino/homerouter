@@ -30,7 +30,7 @@ var get_wan_detail = '';
 
 var wan_num = '1';
 var wan_mac_buff = '02:00:00:00:00:01|';
-var wan_gateway_bufftemp = '41axs@o99axs@o0axs@o1|';
+var wan_gateway_bufftemp = '203axs@o0axs@o113axs@o1|';
 var wan_gateway_buff = changeipAddress(wan_gateway_bufftemp);
 var uptime_buff = '47208|';
 var pppoe_state = '';

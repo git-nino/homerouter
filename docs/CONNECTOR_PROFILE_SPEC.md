@@ -88,12 +88,14 @@ Optional fields are `endpoints`, `fields`, and `session`.
 `type` must be one of the trusted handler identifiers:
 
 `none`, `http_basic`, `http_digest`, `form`, `session`, `token`,
-`fiberhome_aes`
+`fiberhome_aes`, `fiberhome_asp_form`, `huawei_nonce_form`
 
 `endpoints` maps logical names such as `seed`, `login`, `preflight`, or
 `challenge` to endpoint IDs. `success` declares a response field and an
-`allowed` or `not_equal` expectation. `session` may declare `id_field`,
-`store`, `validity_field`, `invalid_values`, and transport hints.
+`allowed` or `not_equal` expectation. Redirect flows may also use
+`status_codes`, `location_contains`, `location_not_contains` and
+`require_cookie`. `session` may declare `id_field`, `store`, `validity_field`,
+`invalid_values`, and transport hints.
 
 No credential value may be stored in a profile. Profiles reference a suggestion
 by key only.
@@ -205,9 +207,10 @@ or that physical-device compatibility has been established.
 - `fiberhome.hg6145f1` — FiberHome HG6145F1, `fiberhome_aes` login flow, 52
   extraction rules across device identity, WAN, optical, system, VoIP, and
   collections (`devices`, `lan_ports`, `ssids`).
-- `fiberhome.hg6243c` — FiberHome HG6243C, `fiberhome_asp_form` login flow, 31
+- `fiberhome.hg6243c` — FiberHome HG6243C, `fiberhome_asp_form` login flow, 29
   extraction rules across device identity, WAN, optical, VoIP, system, and
-  collections (`devices`, `ssids`).
+  collections (`devices`, `ssids`, `lan_ports`). Live client data stays in the
+  local dashboard payload and is not written to fixtures, logs, or reports.
 - `huawei.hg8145x6` — Huawei HG8145X6-10, `huawei_nonce_form` login flow, 31
   extraction rules across device identity, WAN, optical, VoIP, system, and
   collections (`devices`, `ssids`).
